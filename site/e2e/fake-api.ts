@@ -54,6 +54,12 @@ export async function fakeAccount(context: BrowserContext, over: Partial<Fake> =
       if (fake.stepUpFirst) return route.fulfill({ status: 403, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ error: "Confirm it is you to continue.", stepUp: true }) });
       return route.fulfill({ status: 400, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ error: "stop here" }) });
     }
+    if (path.startsWith("/devices/code/")) {
+      if (method === "GET") return json({ deviceName: "DESKTOP-PC", expiresAt: iso(-10) });
+      fake.calls.push({ method, path, body: route.request().postData() });
+      if (fake.stepUpFirst) return route.fulfill({ status: 403, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ error: "Confirm it is you to continue.", stepUp: true }) });
+      return json({ ok: true });
+    }
     if (path === "/app/remote/handoffs") return json({ handoffs: fake.handoffs ?? [] });
     if (path.startsWith("/app/remote/handoffs/")) { fake.calls.push({ method, path, body: route.request().postData() }); return json({ ok: true }); }
     if (path === "/app/team") return json({ team: [member] });

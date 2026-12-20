@@ -902,3 +902,19 @@ test("the command to continue on the computer is in the menu, not the chat", asy
   await page.getByRole("button", { name: "Continue on your computer" }).click();
   await expect(page.getByRole("dialog").locator("code")).toHaveText("claude --resume abc");
 });
+
+// A computer with no passkey met only the system's QR code for a phone when it
+// approved a machine: /connect had no sheet, so Google and email never showed.
+test("approving a machine offers every way to confirm, not only a passkey", async ({ page, context }) => {
+  const fake = await fakeAccount(context, { stepUpFirst: true });
+  await page.goto("/connect?code=KDQV-BQVT");
+  await page.getByRole("button", { name: "Approve" }).click();
+  const confirm = page.getByRole("dialog", { name: "Confirm it's you" });
+  await expect(confirm.getByRole("button", { name: "Email me a code" })).toBeVisible();
+  await expect(confirm.getByRole("button", { name: "Use a passkey" })).toBeVisible();
+  await confirm.getByRole("button", { name: "Email me a code" }).click();
+  await confirm.getByLabel(/Code sent to/).fill("654321");
+  await confirm.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByRole("heading", { name: "Connected" })).toBeVisible();
+  expect(fake.calls.filter((c) => c.path === "/devices/code/KDQV-BQVT/approve").length).toBe(2);
+});

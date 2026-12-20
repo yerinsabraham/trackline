@@ -26,20 +26,26 @@ body:has(.app-shell) > footer.dark { display: none; }
   .app-shell *, .app-shell *::before, .app-shell *::after { animation: none !important; transition: none !important; }
 }
 
-.app-shell {
+/* .app-vars carries the app's colours and nothing else, for a page outside the
+   app that still opens one of its sheets: /connect asks "Confirm it's you". It
+   stays light there, as the page around it is. */
+.app-shell, .app-vars {
   --ok: #22a355; --ok-ink: #1a7f43; --ok-tint: #e3f4e8;
   --red: #e5341b; --red-ink: #b3290f; --red-tint: #fde4df;
   --amber-dot: #e8a317; --amber-ink: #9a6700; --amber-tint: #fdf1d8;
   --act: #cf360e; --act-deep: #b32d0a; --act-tint: #fdf3ef;
   --muted: #6b6b70; --side: #fbfbfa; --line-2: #efefec; --soft: #f5f5f3;
   --solid: var(--ink); --on-solid: #fff;
+}
+.app-shell {
   min-height: 100vh; background: var(--paper); color: var(--ink);
   /* Nothing may make the page wider than the phone: a mobile browser then
      lays out a wider page, and fixed overlays land off screen. */
   overflow-x: clip;
 }
-.app-shell *, .app-shell *::before, .app-shell *::after { box-sizing: border-box; }
-:where(.app-shell) button { cursor: pointer; font: inherit; color: inherit; }
+.app-shell *, .app-shell *::before, .app-shell *::after,
+.app-vars *, .app-vars *::before, .app-vars *::after { box-sizing: border-box; }
+:where(.app-shell, .app-vars) button { cursor: pointer; font: inherit; color: inherit; }
 .app-shell .mono { font-family: var(--mono); }
 
 /* ── the frame ─────────────────────────────────────────────────────────── */

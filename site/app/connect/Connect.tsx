@@ -5,6 +5,8 @@ import AgentChecklist from "@/components/AgentChecklist";
 import type { Project } from "@/lib/dashboard";
 import { api, clearSession, rememberNext, session } from "@/lib/account";
 import { withStepUp } from "@/lib/security";
+import ConfirmSheet from "@/components/app/ConfirmSheet";
+import "@/components/app/app.css";
 
 type Pending = { deviceName: string; expiresAt: string };
 
@@ -110,6 +112,11 @@ export default function Connect() {
 
         {error && <p className="account-error" role="alert">{error}</p>}
       </div>
+      {/* Approving can ask "Confirm it's you". Without this sheet the only way
+          was a passkey, and a computer with none met the system's QR code for
+          a phone, then a typed-code prompt, and no Google or email
+          (2026-12-20). The sheet offers every way the account has. */}
+      <div className="app-vars"><ConfirmSheet /></div>
     </div>
   );
 }
