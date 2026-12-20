@@ -711,12 +711,21 @@ test("an open chat tells the server it is in front of you", async ({ page, conte
 const PHONE_KEY = [{ id: "cGhvbmUta2V5", publicKey: "x", name: "Phone", transports: ["internal"] }];
 
 // A browser asked for a passkey it does not hold says only "not allowed".
+//
+// Playwright's WebKit has no navigator.credentials at all, and defining a
+// property on undefined threw, which stopped the init scripts after it: the
+// fake session was never set, the chat sent you to sign in, and five tests
+// timed out on WebKit only (CI red from 2026-11-03). So where the browser has
+// no WebAuthn, give it the pieces the app looks for, and every engine meets
+// the same device: one that can use passkeys and holds none.
 async function noPasskeyHere(context: import("@playwright/test").BrowserContext) {
   await context.addInitScript(() => {
-    (window as unknown as { asked: number }).asked = 0;
-    Object.defineProperty(navigator.credentials, "get", {
-      value: () => { (window as unknown as { asked: number }).asked++; return Promise.reject(new DOMException("no passkey", "NotAllowedError")); },
-    });
+    const w = window as unknown as { asked: number; PublicKeyCredential?: unknown };
+    w.asked = 0;
+    const get = () => { w.asked++; return Promise.reject(new DOMException("no passkey", "NotAllowedError")); };
+    if (!w.PublicKeyCredential) w.PublicKeyCredential = function PublicKeyCredential() {};
+    if (navigator.credentials) Object.defineProperty(navigator.credentials, "get", { value: get });
+    else Object.defineProperty(navigator, "credentials", { value: { get, create: get }, configurable: true });
   });
 }
 
